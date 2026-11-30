@@ -81,9 +81,6 @@ export default function Home({initialReleases=[],initialFilters={}}:{initialRele
     const params=new URLSearchParams(window.location.search);const initialGenre=params.get('genre');if(initialGenre)setGenre(initialGenre);const initialCollection=params.get('collection');if(initialCollection)setCollectionFilter(initialCollection);
     const initialSource=new URLSearchParams(window.location.search).get('source');if(encodeSources.some(source=>source===initialSource))setSourceFilter(initialSource!);
     const initialQuery=new URLSearchParams(window.location.search).get('q');if(initialQuery)setQuery(initialQuery);if(params.get('saved')==='1')setOnlySaved(true);if(params.get('search')==='1')setSearchOpen(true);
-    fetch('/api/catalog',{cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(data => {
-      if (Array.isArray(data.releases)) setEntries(data.releases.map(publicMovie));
-    }).catch(() => {});
     const observer = new IntersectionObserver(items => items.forEach(item => {
       if (item.isIntersecting) { item.target.classList.add('is-visible'); observer.unobserve(item.target); }
     }), { threshold: 0.08 });
@@ -91,7 +88,7 @@ export default function Home({initialReleases=[],initialFilters={}}:{initialRele
     return () => observer.disconnect();
   }, []);
 
-  useEffect(()=>{let active=true;const refresh=()=>{if(document.hidden)return;fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active&&Array.isArray(data.releases))setEntries(data.releases.map(publicMovie));}).catch(()=>{});};window.addEventListener('focus',refresh);const interval=window.setInterval(refresh,60000);return()=>{active=false;window.removeEventListener('focus',refresh);window.clearInterval(interval);};},[]);
+  useEffect(()=>{let active=true;const refresh=()=>{if(document.hidden)return;fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active&&Array.isArray(data.releases))setEntries(data.releases.map(publicMovie));}).catch(()=>{});};window.addEventListener('focus',refresh);return()=>{active=false;window.removeEventListener('focus',refresh);};},[]);
 
   useEffect(() => {
     const showSearch=()=>openSearch();window.addEventListener('vito:open-search',showSearch);
