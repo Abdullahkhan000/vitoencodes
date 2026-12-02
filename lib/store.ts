@@ -1,6 +1,7 @@
 import {queueReleaseNewsletter} from './newsletter.ts';
 import {readHubDriveSettings} from './download-settings.ts';
 import {normalizeHubDriveLink} from './hubdrive.ts';
+import {normalizeProviderLinks} from './provider-domains.ts';
 import {detectEncoder,type Encoder} from './encoder.ts';
 import {classifySource,type EncodeSource} from './encode-source.ts';
 import type {MovieDetails} from './movie-details';
@@ -48,6 +49,7 @@ export async function updateRelease(id:string,title:string,links:Release['links'
   const before=await snapshots(db,affected);
   const settings=await readHubDriveSettings(db);
   links=links.map(link=>({...link,url:normalizeHubDriveLink(link.url,settings)}));
+  links=await normalizeProviderLinks(db,links);
   links=links.filter((link,index)=>links.findIndex(other=>other.url===link.url)===index);
   const category=settingsInput?.category??null,current=before.find(row=>row.id===id);
   if(!current){await db.exec('COMMIT');return false;}
