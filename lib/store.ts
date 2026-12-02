@@ -49,7 +49,7 @@ export async function updateRelease(id:string,title:string,links:Release['links'
   links=links.filter((link,index)=>links.findIndex(other=>other.url===link.url)===index);
   const category=settingsInput?.category??null,current=before.find(row=>row.id===id);
   if(!current){await db.exec('COMMIT');return false;}
-  const values=[fields?.filename??String(current.filename),title,fields?.year===undefined?current.year:fields.year,fields?.resolution??String(current.resolution),fields?.size??String(current.size),fields?.poster??String(current.poster||''),fields?.metadata_source??String(current.metadata_source||''),JSON.stringify(links),status,category];
+  const values=[fields?.filename??String(current.filename),title,fields?.year===undefined?current.year as number|null:fields.year,fields?.resolution??String(current.resolution),fields?.size??String(current.size),fields?.poster??String(current.poster||''),fields?.metadata_source??String(current.metadata_source||''),JSON.stringify(links),status,category];
   const base='UPDATE releases SET filename=?,title=?,year=?,resolution=?,size=?,poster=?,metadata_source=?,links=?,status=?,category=COALESCE(?,category)';
   const result=details===undefined
    ?await db.prepare(base+' WHERE id=?').run(...values,id)
