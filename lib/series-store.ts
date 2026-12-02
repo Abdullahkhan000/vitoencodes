@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {database} from './database.ts';
+import {normalizeProviderLinks} from './provider-domains.ts';
 
 export type EpisodeEncode={id:string;episode_id:string;filename:string;resolution:string;category:string;size:string;status:string;links:{label:string;url:string}[];details:Record<string,unknown>};
 export type ShowEpisode={id:string;season_id:string;episode_number:number;title:string;synopsis:string;air_date:string;runtime:string;still:string;status:string;encodes:EpisodeEncode[]};
@@ -67,7 +68,7 @@ export async function mutateSeries(body:Record<string,unknown>){
    await db.prepare('DELETE FROM episode_encodes WHERE episode_id=?').run(id);result={deleted:(await db.prepare('DELETE FROM show_episodes WHERE id=?').run(id)).changes>0};
   }else if(action==='create-encode'||action==='update-encode'){
    const episodeId=action==='create-encode'?text(body.episode_id,100,'episode',true):String(body.episode_id||'');
-   const values=[text(body.filename,500,'filename'),['2160p','1440p','1080p','720p'].includes(String(body.resolution))?String(body.resolution):'Unknown',text(body.category,80,'format'),text(body.size,60,'file size'),status(body.status||'draft'),JSON.stringify(links(body.links)),JSON.stringify(body.details&&typeof body.details==='object'?body.details:{})];
+   const values=[text(body.filename,500,'filename'),['2160p','1440p','1080p','720p'].includes(String(body.resolution))?String(body.resolution):'Unknown',text(body.category,80,'format'),text(body.size,60,'file size'),status(body.status||'draft'),JSON.stringify(await normalizeProviderLinks(db,links(body.links))),JSON.stringify(body.details&&typeof body.details==='object'?body.details:{})];
    if(action==='create-encode'){const newId=randomUUID();await db.prepare('INSERT INTO episode_encodes(id,episode_id,filename,resolution,category,size,status,links,details) VALUES(?,?,?,?,?,?,?,?,?)').run(newId,episodeId,...values);result={id:newId};}
    else{await db.prepare('UPDATE episode_encodes SET filename=?,resolution=?,category=?,size=?,status=?,links=?,details=? WHERE id=?').run(...values,id);result={id};}
   }else if(action==='delete-encode')result={deleted:(await db.prepare('DELETE FROM episode_encodes WHERE id=?').run(id)).changes>0};
