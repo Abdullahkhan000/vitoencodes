@@ -17,7 +17,7 @@ export async function listShows(kind?:'ott'|'anime',publishedOnly=true):Promise<
  const db=await database();
  try{
   const where=[kind?'kind=?':null,publishedOnly?"status='published'":null].filter(Boolean).join(' AND ');
-  const rows=await db.prepare('SELECT * FROM shows '+(where?'WHERE '+where:'')+' ORDER BY title COLLATE NOCASE').all(...(kind?[kind]:[]));
+  const rows=await db.prepare('SELECT * FROM shows '+(where?'WHERE '+where:'')+' ORDER BY '+(db.postgres?'title':'title COLLATE NOCASE')).all(...(kind?[kind]:[]));
   const showIds=rows.map(row=>String(row.id));if(!showIds.length)return [];
   const marks=showIds.map(()=>'?').join(',');
   const seasons=await db.prepare('SELECT * FROM show_seasons WHERE show_id IN ('+marks+') '+(publishedOnly?"AND status='published'":'')+' ORDER BY season_number').all(...showIds);
