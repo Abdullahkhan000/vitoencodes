@@ -10,7 +10,7 @@ export type Show={id:string;kind:'ott'|'anime';slug:string;title:string;original
 const slugify=(value:string)=>value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,160);
 const text=(value:unknown,max:number,field:string,required=false)=>{if(typeof value!=='string'||value.length>max||(required&&!value.trim()))throw new Error('Check '+field+'.');return value.trim();};
 const links=(value:unknown)=>{if(!Array.isArray(value)||value.length>5||!value.every(item=>item&&typeof item.label==='string'&&item.label.length<=80&&typeof item.url==='string'&&item.url.length<=4096&&/^(https:\/\/|magnet:\?xt=urn:btih:)/i.test(item.url)))throw new Error('Add up to 5 valid HTTPS or magnet links.');return value as {label:string;url:string}[];};
-const status=(value:unknown)=>{if(value!=='draft'&&value!=='published')throw new Error('Choose draft or published status.');return value;};
+const status=(value:unknown):'draft'|'published'=>{if(value!=='draft'&&value!=='published')throw new Error('Choose draft or published status.');return value;};
 function parse<T>(value:unknown,fallback:T):T{try{return JSON.parse(String(value??'')) as T;}catch{return fallback;}}
 
 export async function listShows(kind?:'ott'|'anime',publishedOnly=true):Promise<Show[]>{
