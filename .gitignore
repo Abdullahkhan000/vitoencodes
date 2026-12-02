@@ -8,3 +8,5 @@ data/
 .neon
 .vercel/
 *.cmd
+database-backup/
+database-backup.rar

@@ -3,7 +3,7 @@ import {siteUrl} from '../../../lib/site-url';
 import {newestFirst} from '../../../lib/release-dates';
 import {notFound,redirect} from 'next/navigation';
 import {catalog} from '../../../lib/catalog';
-import {listReleases} from '../../../lib/store';
+import {publicCatalogFull} from '../../../lib/public-catalog';
 import {preferredRelease,collectionMovies,genreRecommendations,groupMovieReleases,movieCollection,movieRouteId,movieTitle} from '../../../lib/library';
 import MovieDetail from './movie-detail';
 
@@ -15,7 +15,7 @@ export default async function Movie({params,searchParams}:{params:Promise<{id:st
  const {id:rawId}=await params;
  let id:string;
  try{id=decodeURIComponent(rawId);}catch{notFound();}
- const published=await listReleases(true),groups=groupMovieReleases(published);
+ const published=await publicCatalogFull(),groups=groupMovieReleases(published);
  const group=groups.find(group=>movieRouteId(group.movie)===id||group.releases.some(row=>row.id===id));
  const demo=catalog.find(r=>r.id===id);
  if(!group&&!demo)notFound();
@@ -47,7 +47,7 @@ export default async function Movie({params,searchParams}:{params:Promise<{id:st
 
 export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
  const {id}=await params;
- const rows=await listReleases(true);
+ const rows = await publicCatalogFull();
  const group=groupMovieReleases(rows).find(group=>movieRouteId(group.movie)===id||group.releases.some(row=>row.id===id));
  if(!group)return {title:'Movie not found | VITOENCODES',robots:{index:false,follow:false}};
  const row=group.movie,title=movieTitle(row)+(row.year?' ('+row.year+')':'')+' | VITOENCODES';

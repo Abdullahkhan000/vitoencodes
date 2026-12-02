@@ -7,13 +7,13 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {ArrowUpRight,Film,Layers3} from 'lucide-react';
 import {siteUrl} from '../../../lib/site-url';
-import {listReleases} from '../../../lib/store';
+import {publicCatalogFull} from '../../../lib/public-catalog';
 import {movieCollection,collectionMovies,movieRouteId,movieTitle} from '../../../lib/library';
 
 export const dynamic='force-dynamic';
 
 async function findPublishedCollection(slug:string){
- const published=await listReleases(true);
+ const published=await publicCatalogFull();
  const first=published.find(release=>movieCollection(release)?.slug===slug);
  if(!first)return null;
  const group=movieCollection(first);
