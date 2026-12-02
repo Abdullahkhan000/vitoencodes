@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {database} from './database.ts';
 import {readHubDriveSettings} from './download-settings.ts';
-import {defaultHubDrive,parseHubDriveDomain} from './hubdrive.ts';
+import {parseHubDriveDomain} from './hubdrive.ts';
 import type {Database} from './database.ts';
 export type Provider='hubdrive'|'gdflix'|'hubcloud';
 type ProviderSetting={domain:string;knownDomains:string[]};
@@ -26,7 +26,7 @@ async function readSettings(db:Database,infer=false):Promise<Settings>{
 }
 function providerMatch(provider:Provider,label:string,url:string,settings:ProviderSetting){
  let host='';try{host=new URL(url).hostname.toLowerCase();}catch{return false;}
- return label.toLowerCase().includes(provider)||host.includes(provider)||settings.knownDomains.includes(host);
+ return label.toLowerCase().replace(/[^a-z0-9]/g,'').includes(provider)||host.includes(provider)||settings.knownDomains.includes(host);
 }
 function rewrite(url:string,domain:string){try{const parsed=new URL(url);if(parsed.protocol!=='https:')return url;parsed.hostname=domain;return parsed.href;}catch{return url;}}
 export async function providerDomainSettings(){
@@ -41,9 +41,9 @@ export async function changeProviderDomain(provider:Provider,input:string,apply=
   if(!db.postgres)await db.exec('CREATE TABLE IF NOT EXISTS download_domain_history(id TEXT PRIMARY KEY,created_at TEXT DEFAULT CURRENT_TIMESTAMP,previous_settings TEXT NOT NULL,new_domain TEXT NOT NULL,previous_links TEXT NOT NULL)');
   const previous=await readSettings(db,true),knownDomains=[...new Set([...previous[provider].knownDomains,previous[provider].domain,domain].filter(Boolean))],next={...previous,[provider]:{domain,knownDomains}};
   const releases=await db.prepare('SELECT id,links FROM releases').all(),episodeEncodes=await db.prepare('SELECT id,links FROM episode_encodes').all();
-  const changes:{table:'releases'|'episode_encodes';id:string;before:string;after:string}[]=[],samples:{before:string;after:string}[]=[];
+  const changes:{table:'releases'|'episode_encodes';id:string;before:string;after:string}[]=[],samples:{before:string;after:string}[]=[];let changedLinkCount=0;
   for(const row of releases){const before=String(row.links),list=safeJson(before,[]) as {label:string;url:string}[];let changed=false;const nextLinks=list.map(link=>{if(providerMatch(provider,String(link.label||''),String(link.url||''),next[provider])){const url=rewrite(link.url,domain);if(url!==link.url){changed=true;changedLinkCount++;if(samples.length<6)samples.push({before:link.url,after:url});return {...link,url};}}return link;});if(changed)changes.push({table:'releases',id:String(row.id),before,after:JSON.stringify(nextLinks)});}
-  for(const row of episodeEncodes){const before=String(row.links),list=safeJson(before,[]) as {label:string;url:string}[];let changed=false;const nextLinks=list.map(link=>{if(providerMatch(provider,String(link.label||''),String(link.url||''),next[provider])){const url=rewrite(link.url,domain);if(url!==link.url){changed=true;if(samples.length<6)samples.push({before:link.url,after:url});return {...link,url};}}return link;});if(changed)changes.push({table:'episode_encodes',id:String(row.id),before,after:JSON.stringify(nextLinks)});}
+  for(const row of episodeEncodes){const before=String(row.links),list=safeJson(before,[]) as {label:string;url:string}[];let changed=false;const nextLinks=list.map(link=>{if(providerMatch(provider,String(link.label||''),String(link.url||''),next[provider])){const url=rewrite(link.url,domain);if(url!==link.url){changed=true;changedLinkCount++;if(samples.length<6)samples.push({before:link.url,after:url});return {...link,url};}}return link;});if(changed)changes.push({table:'episode_encodes',id:String(row.id),before,after:JSON.stringify(nextLinks)});}
   if(apply){
    await db.prepare('INSERT INTO download_domain_history(id,previous_settings,new_domain,previous_links) VALUES(?,?,?,?)').run(randomUUID(),JSON.stringify(previous),domain,JSON.stringify(changes));
    for(const item of changes)await db.prepare('UPDATE '+item.table+' SET links=? WHERE id=?').run(item.after,item.id);
