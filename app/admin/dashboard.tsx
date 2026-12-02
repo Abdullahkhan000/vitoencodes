@@ -5,7 +5,7 @@ import Pagination from '../components/pagination';
 import {paginate,releaseSearchScore} from '../../lib/catalog-search';
 import {hasSavedMovieInfo} from '../../lib/metadata-state';
 import {useEffect,useMemo,useState} from 'react';
-import {ArrowUpRight,ArrowRight,Search,Plus,RefreshCw,LayoutDashboard,ClipboardPaste,Library,Cloud,Settings2,LogOut,Film,Link2,Check,Clock,ChevronRight,X,Download,ExternalLink,ShieldCheck,LockKeyhole,FileVideo,MoreHorizontal,CheckCircle2,AlertCircle,FolderOpen} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,Search,Plus,RefreshCw,LayoutDashboard,ClipboardPaste,Library,Cloud,Settings2,LogOut,Film,Link2,Check,Clock,ChevronRight,X,Download,ExternalLink,ShieldCheck,LockKeyhole,FileVideo,MoreHorizontal,CheckCircle2,AlertCircle,FolderOpen,Trash2} from 'lucide-react';
 import {classifySource,encodeSources} from '../../lib/encode-source';
 import BulkImport from './bulk-import';
 import PackImport from './pack-import';
