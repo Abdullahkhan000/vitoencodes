@@ -104,3 +104,19 @@ export async function cacheMovieMetadata(key:string,details:MovieDetails){
   await db.prepare('INSERT INTO movie_metadata_cache(cache_key,details,fetched_at) VALUES(?,?,?) ON CONFLICT(cache_key) DO UPDATE SET details=excluded.details,fetched_at=excluded.fetched_at').run(key,JSON.stringify(details),Date.now());
  }finally{await db.close();}
 }
+
+export async function deleteRelease(id:string){
+ if(typeof id!=='string'||!id||id.length>500)throw new Error('Choose a valid release.');
+ const db=await database();
+ try{
+  await db.exec('BEGIN IMMEDIATE');
+  const before=await snapshots(db,[id]);
+  if(!before.length){await db.exec('COMMIT');return false;}
+  await db.prepare('DELETE FROM newsletter_deliveries WHERE release_id=?').run(id);
+  await db.prepare('DELETE FROM newsletter_releases WHERE release_id=?').run(id);
+  const removed=(await db.prepare('DELETE FROM releases WHERE id=?').run(id)).changes>0;
+  if(removed)await recordHistory(db,'Permanently delete release',before,[id]);
+  await db.exec('COMMIT');return removed;
+ }catch(error){if(db.isTransaction)await db.exec('ROLLBACK');throw error;}
+ finally{await db.close();}
+}
