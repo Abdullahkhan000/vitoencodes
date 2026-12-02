@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {database} from './database.ts';
 import {readHubDriveSettings} from './download-settings.ts';
 import {defaultHubDrive,parseHubDriveDomain} from './hubdrive.ts';
@@ -44,7 +45,7 @@ export async function changeProviderDomain(provider:Provider,input:string,apply=
   for(const row of releases){const before=String(row.links),list=safeJson(before,[]) as {label:string;url:string}[];let changed=false;const nextLinks=list.map(link=>{if(providerMatch(provider,String(link.label||''),String(link.url||''),next[provider])){const url=rewrite(link.url,domain);if(url!==link.url){changed=true;if(samples.length<6)samples.push({before:link.url,after:url});return {...link,url};}}return link;});if(changed)changes.push({table:'releases',id:String(row.id),before,after:JSON.stringify(nextLinks)});}
   for(const row of episodeEncodes){const before=String(row.links),list=safeJson(before,[]) as {label:string;url:string}[];let changed=false;const nextLinks=list.map(link=>{if(providerMatch(provider,String(link.label||''),String(link.url||''),next[provider])){const url=rewrite(link.url,domain);if(url!==link.url){changed=true;if(samples.length<6)samples.push({before:link.url,after:url});return {...link,url};}}return link;});if(changed)changes.push({table:'episode_encodes',id:String(row.id),before,after:JSON.stringify(nextLinks)});}
   if(apply){
-   await db.prepare('INSERT INTO download_domain_history(id,previous_settings,new_domain,previous_links) VALUES(?,?,?,?)').run(crypto.randomUUID(),JSON.stringify(previous),domain,JSON.stringify(changes));
+   await db.prepare('INSERT INTO download_domain_history(id,previous_settings,new_domain,previous_links) VALUES(?,?,?,?)').run(randomUUID(),JSON.stringify(previous),domain,JSON.stringify(changes));
    for(const item of changes)await db.prepare('UPDATE '+item.table+' SET links=? WHERE id=?').run(item.after,item.id);
    await db.prepare("INSERT INTO download_settings(setting_key,value) VALUES('provider-domains',?) ON CONFLICT(setting_key) DO UPDATE SET value=excluded.value").run(JSON.stringify(next));
    if(provider==='hubdrive')await db.prepare("INSERT INTO download_settings(setting_key,value) VALUES('hubdrive',?) ON CONFLICT(setting_key) DO UPDATE SET value=excluded.value").run(JSON.stringify({domain,knownDomains}));
