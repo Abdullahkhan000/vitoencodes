@@ -21,7 +21,7 @@ async function readSettings(db:Database,infer=false):Promise<Settings>{
  const row=await db.prepare("SELECT value FROM download_settings WHERE setting_key='provider-domains'").get();
  const saved=safeJson(row?.value,{}) as Partial<Settings>,hub=await readHubDriveSettings(db);
  const result:Settings={hubdrive:{domain:hub.domain,knownDomains:[...new Set([...(hub.knownDomains||[]),hub.domain])]},gdflix:saved.gdflix||empty(),hubcloud:saved.hubcloud||empty()};
- if(infer)for(const provider of ['gdflix','hubcloud'] as const)if(!result[provider].domain){const rows=await db.prepare('SELECT links FROM releases').all();for(const r of rows){const list=safeJson(r.links,[]) as {label?:string;url?:string}[];const match=list.find(link=>String(link.label||'').toLowerCase().includes(provider)&&typeof link.url==='string');if(match)try{result[provider]={domain:new URL(match.url!).hostname,knownDomains:[new URL(match.url!).hostname]};break;}catch{}}}
+ if(infer&&(!result.gdflix.domain||!result.hubcloud.domain)){const rows=await db.prepare('SELECT links FROM releases UNION ALL SELECT links FROM episode_encodes').all();for(const row of rows){const list=safeJson(row.links,[]) as {label?:string;url?:string}[];for(const provider of ['gdflix','hubcloud'] as const){if(result[provider].domain)continue;const match=list.find(link=>String(link.label||'').toLowerCase().replace(/[^a-z0-9]/g,'').includes(provider)&&typeof link.url==='string');if(match)try{const domain=new URL(match.url!).hostname;result[provider]={domain,knownDomains:[domain]};}catch{}}}}
  return result;
 }
 function providerMatch(provider:Provider,label:string,url:string,settings:ProviderSetting){
