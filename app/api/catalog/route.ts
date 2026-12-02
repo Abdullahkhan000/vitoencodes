@@ -27,7 +27,9 @@ async function handlePOST(request:Request){if(!(await authorized(request)))retur
   return Response.json({updated},{status:updated?200:404});
  }
  if(typeof r.filename!=='string'||r.filename.length>500||! /\.(mkv|mp4|m4v|webm)$/i.test(r.filename))return Response.json({error:'Use a video filename (MKV, MP4, M4V or WEBM), up to 500 characters. Encoder tags are optional.'},{status:400});
- const added=await addRelease({id:'manual:'+crypto.randomUUID(),filename:r.filename.slice(0,500),title:r.title.trim(),year:Number.isInteger(r.year)&&r.year>=1900&&r.year<=2100?r.year:null,category:validateReleasePresentation({category:r.category??'Other'}).category!,resolution:['2160p','1440p','1080p','720p'].includes(r.resolution)?r.resolution:'Unknown',size:typeof r.size==='string'?r.size.slice(0,30):'Unknown'});
+ const initialLinks=r.linkUrl?([{label:typeof r.linkLabel==='string'&&r.linkLabel.trim()?r.linkLabel.trim().slice(0,79):'HubDrive',url:String(r.linkUrl).trim()}]):[];
+ if(initialLinks.some(link=>link.url.length>4096||! /^(https:\/\/|magnet:\?xt=urn:btih:)/i.test(link.url)))return Response.json({error:'Use a valid HTTPS download link or BitTorrent magnet.'},{status:400});
+ const added=await addRelease({id:'manual:'+crypto.randomUUID(),filename:r.filename.slice(0,500),title:r.title.trim(),year:Number.isInteger(r.year)&&r.year>=1900&&r.year<=2100?r.year:null,category:validateReleasePresentation({category:r.category??'Other'}).category!,resolution:['2160p','1440p','1080p','720p'].includes(r.resolution)?r.resolution:'Unknown',size:typeof r.size==='string'?r.size.slice(0,30):'Unknown'},initialLinks);
  return Response.json({added},{status:201});
  }catch(error){return Response.json({error:error instanceof ReleaseSettingsError?error.message:error instanceof Error?error.message:'Invalid request or catalog unavailable.'},{status:400})}}
 export async function POST(request:Request){const response=await handlePOST(request);if(response.ok){revalidateTag('public-catalog',{expire:0});after(async()=>{await processNewsletter().catch(()=>console.error('Newsletter processing failed.'));});}return response;}
