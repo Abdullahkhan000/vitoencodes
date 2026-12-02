@@ -47,7 +47,7 @@ export default async function Movie({params,searchParams}:{params:Promise<{id:st
 
 export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
  const {id}=await params;
- const rows=await listReleases(true);
+ const rows = await publicCatalogFull();
  const group=groupMovieReleases(rows).find(group=>movieRouteId(group.movie)===id||group.releases.some(row=>row.id===id));
  if(!group)return {title:'Movie not found | VITOENCODES',robots:{index:false,follow:false}};
  const row=group.movie,title=movieTitle(row)+(row.year?' ('+row.year+')':'')+' | VITOENCODES';
