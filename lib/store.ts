@@ -27,7 +27,7 @@ export async function addRelease(r:Omit<Release,'links'|'status'>){
  try{return (await db.prepare('INSERT INTO releases(id,filename,title,year,category,resolution,size) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(r.id,r.filename,r.title,r.year,r.category,r.resolution,r.size)).changes>0;}
  finally{await db.close();}
 }
-export async function updateRelease(id:string,title:string,links:Release['links'],status:string,details?:MovieDetails,presentation?:ReleasePresentation){
+export async function updateRelease(id:string,title:string,links:Release['links'],status:string,details?:MovieDetails,presentation?:ReleasePresentation,fields?:{filename?:string;year?:number|null;resolution?:string;size?:string;poster?:string;metadata_source?:string}){
  const settingsInput=presentation?validateReleasePresentation(presentation):undefined;
  const db=await database();
  try{
@@ -49,10 +49,13 @@ export async function updateRelease(id:string,title:string,links:Release['links'
   const settings=await readHubDriveSettings(db);
   links=links.map(link=>({...link,url:normalizeHubDriveLink(link.url,settings)}));
   links=links.filter((link,index)=>links.findIndex(other=>other.url===link.url)===index);
-  const category=settingsInput?.category??null;
+  const category=settingsInput?.category??null,current=before.find(row=>row.id===id);
+  if(!current){await db.exec('COMMIT');return false;}
+  const values=[fields?.filename??String(current.filename),title,fields?.year===undefined?current.year:fields.year,fields?.resolution??String(current.resolution),fields?.size??String(current.size),fields?.poster??String(current.poster||''),fields?.metadata_source??String(current.metadata_source||''),JSON.stringify(links),status,category];
+  const base='UPDATE releases SET filename=?,title=?,year=?,resolution=?,size=?,poster=?,metadata_source=?,links=?,status=?,category=COALESCE(?,category)';
   const result=details===undefined
-   ?await db.prepare('UPDATE releases SET title=?,links=?,status=?,category=COALESCE(?,category) WHERE id=?').run(title,JSON.stringify(links),status,category,id)
-   :await db.prepare(`UPDATE releases SET title=?,links=?,status=?,category=COALESCE(?,category),details=${db.postgres?'vito_json_patch(details::jsonb,?::jsonb)::text':'json_patch(details,?)'} WHERE id=?`).run(title,JSON.stringify(links),status,category,JSON.stringify(details),id);
+   ?await db.prepare(base+' WHERE id=?').run(...values,id)
+   :await db.prepare(base+`,details=${db.postgres?'vito_json_patch(details::jsonb,?::jsonb)::text':'json_patch(details,?)'} WHERE id=?`).run(...values,JSON.stringify(details),id);
   if(settingsInput){
    const patch:Record<string,unknown>={};
    if(settingsInput.primaryReleaseId!==undefined)patch.primaryReleaseId=settingsInput.primaryReleaseId;
