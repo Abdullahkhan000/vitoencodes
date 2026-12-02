@@ -25,7 +25,7 @@ export async function listReleases(publishedOnly=false,lightweight=false):Promis
 }
 export async function addRelease(r:Omit<Release,'links'|'status'>,links:Release['links']=[]){
  const db=await database();
- try{return (await db.prepare('INSERT INTO releases(id,filename,title,year,category,resolution,size,links) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(r.id,r.filename,r.title,r.year,r.category,r.resolution,r.size,JSON.stringify(links))).changes>0;}
+ try{links=await normalizeProviderLinks(db,links);return (await db.prepare('INSERT INTO releases(id,filename,title,year,category,resolution,size,links) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(r.id,r.filename,r.title,r.year,r.category,r.resolution,r.size,JSON.stringify(links))).changes>0;}
  finally{await db.close();}
 }
 export async function updateRelease(id:string,title:string,links:Release['links'],status:string,details?:MovieDetails,presentation?:ReleasePresentation,fields?:{filename?:string;year?:number|null;resolution?:string;size?:string;poster?:string;metadata_source?:string}){
