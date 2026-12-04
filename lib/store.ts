@@ -1,6 +1,5 @@
 import {queueReleaseNewsletter} from './newsletter.ts';
-import {readHubDriveSettings} from './download-settings.ts';
-import {normalizeHubDriveLink} from './hubdrive.ts';
+import {normalizeProviderLinks} from './provider-domains.ts';
 import {detectEncoder,type Encoder} from './encoder.ts';
 import {classifySource,type EncodeSource} from './encode-source.ts';
 import type {MovieDetails} from './movie-details';
@@ -22,12 +21,12 @@ export async function listReleases(publishedOnly=false,lightweight=false):Promis
   return rows.map(r=>({...r,source:classifySource(r.filename),encoder:detectEncoder(r.filename),links:JSON.parse(r.links),details:JSON.parse(r.details||'{}')}));
  }finally{await db.close();}
 }
-export async function addRelease(r:Omit<Release,'links'|'status'>){
+export async function addRelease(r:Omit<Release,'links'|'status'>,links:Release['links']=[]){
  const db=await database();
- try{return (await db.prepare('INSERT INTO releases(id,filename,title,year,category,resolution,size) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(r.id,r.filename,r.title,r.year,r.category,r.resolution,r.size)).changes>0;}
+ try{links=await normalizeProviderLinks(db,links);return (await db.prepare('INSERT INTO releases(id,filename,title,year,category,resolution,size,links) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').run(r.id,r.filename,r.title,r.year,r.category,r.resolution,r.size,JSON.stringify(links))).changes>0;}
  finally{await db.close();}
 }
-export async function updateRelease(id:string,title:string,links:Release['links'],status:string,details?:MovieDetails,presentation?:ReleasePresentation){
+export async function updateRelease(id:string,title:string,links:Release['links'],status:string,details?:MovieDetails,presentation?:ReleasePresentation,fields?:{filename?:string;year?:number|null;resolution?:string;size?:string;poster?:string;metadata_source?:string}){
  const settingsInput=presentation?validateReleasePresentation(presentation):undefined;
  const db=await database();
  try{
@@ -46,13 +45,15 @@ export async function updateRelease(id:string,title:string,links:Release['links'
   }
   const affected=settingsInput&&(settingsInput.primaryReleaseId!==undefined||details?.genres!==undefined)?peers.map(row=>row.id):[id];
   const before=await snapshots(db,affected);
-  const settings=await readHubDriveSettings(db);
-  links=links.map(link=>({...link,url:normalizeHubDriveLink(link.url,settings)}));
+  links=await normalizeProviderLinks(db,links);
   links=links.filter((link,index)=>links.findIndex(other=>other.url===link.url)===index);
-  const category=settingsInput?.category??null;
+  const category=settingsInput?.category??null,current=before.find(row=>row.id===id);
+  if(!current){await db.exec('COMMIT');return false;}
+  const values=[fields?.filename??String(current.filename),title,fields?.year===undefined?current.year as number|null:fields.year,fields?.resolution??String(current.resolution),fields?.size??String(current.size),fields?.poster??String(current.poster||''),fields?.metadata_source??String(current.metadata_source||''),JSON.stringify(links),status,category];
+  const base='UPDATE releases SET filename=?,title=?,year=?,resolution=?,size=?,poster=?,metadata_source=?,links=?,status=?,category=COALESCE(?,category)';
   const result=details===undefined
-   ?await db.prepare('UPDATE releases SET title=?,links=?,status=?,category=COALESCE(?,category) WHERE id=?').run(title,JSON.stringify(links),status,category,id)
-   :await db.prepare(`UPDATE releases SET title=?,links=?,status=?,category=COALESCE(?,category),details=${db.postgres?'vito_json_patch(details::jsonb,?::jsonb)::text':'json_patch(details,?)'} WHERE id=?`).run(title,JSON.stringify(links),status,category,JSON.stringify(details),id);
+   ?await db.prepare(base+' WHERE id=?').run(...values,id)
+   :await db.prepare(base+`,details=${db.postgres?'vito_json_patch(details::jsonb,?::jsonb)::text':'json_patch(details,?)'} WHERE id=?`).run(...values,JSON.stringify(details),id);
   if(settingsInput){
    const patch:Record<string,unknown>={};
    if(settingsInput.primaryReleaseId!==undefined)patch.primaryReleaseId=settingsInput.primaryReleaseId;
@@ -103,4 +104,20 @@ export async function cacheMovieMetadata(key:string,details:MovieDetails){
   if(!db.postgres)await db.exec('CREATE TABLE IF NOT EXISTS movie_metadata_cache(cache_key TEXT PRIMARY KEY,details TEXT NOT NULL,fetched_at INTEGER NOT NULL)');
   await db.prepare('INSERT INTO movie_metadata_cache(cache_key,details,fetched_at) VALUES(?,?,?) ON CONFLICT(cache_key) DO UPDATE SET details=excluded.details,fetched_at=excluded.fetched_at').run(key,JSON.stringify(details),Date.now());
  }finally{await db.close();}
+}
+
+export async function deleteRelease(id:string){
+ if(typeof id!=='string'||!id||id.length>500)throw new Error('Choose a valid release.');
+ const db=await database();
+ try{
+  await db.exec('BEGIN IMMEDIATE');
+  const before=await snapshots(db,[id]);
+  if(!before.length){await db.exec('COMMIT');return false;}
+  await db.prepare('DELETE FROM newsletter_deliveries WHERE release_id=?').run(id);
+  await db.prepare('DELETE FROM newsletter_releases WHERE release_id=?').run(id);
+  const removed=(await db.prepare('DELETE FROM releases WHERE id=?').run(id)).changes>0;
+  if(removed)await recordHistory(db,'Permanently delete release',before,[id]);
+  await db.exec('COMMIT');return removed;
+ }catch(error){if(db.isTransaction)await db.exec('ROLLBACK');throw error;}
+ finally{await db.close();}
 }
