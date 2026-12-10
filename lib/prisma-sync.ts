@@ -35,6 +35,10 @@ function connectionUrls(){
   const neon=process.env.DATABASE_URL_UNPOOLED||process.env.DATABASE_URL;
   const prisma=process.env.PRISMA_DATABASE_URL_DIRECT||process.env.PRISMA_DATABASE_URL;
   if(!neon||!prisma) throw new Error('Both Neon direct and Prisma direct database URLs are required.');
+  const neonHost=new URL(neon).hostname;
+  const prismaHost=new URL(prisma).hostname;
+  if(neonHost.includes('-pooler.')) throw new Error('DATABASE_URL_UNPOOLED must point directly to Neon, not its pooler.');
+  if(prismaHost==='') throw new Error('PRISMA_DATABASE_URL_DIRECT must be a direct connection URL.');
   return {neon,prisma};
 }
 
@@ -137,7 +141,10 @@ export async function runPrismaSync(maxTransactions=25){
       );
       if(!firstResult.rowCount) break;
       const first=firstResult.rows[0] as EventRow;
-      if(new Date(first.next_attempt_at).getTime()>Date.now()) break;
+      const retryAt=first.next_attempt_at instanceof Date
+        ?first.next_attempt_at.getTime()
+        :new Date(first.next_attempt_at).getTime();
+      if(retryAt>Date.now()) break;
 
       const groupResult=await sourceClient.query(
         'SELECT event_id,source_txid,table_name,operation,pk_data,old_pk_data,row_data,next_attempt_at '+
