@@ -1,9 +1,9 @@
 import {Pool, type PoolClient} from 'pg';
 
 const TABLES = new Set([
-  'releases','download_settings','download_domain_history','import_file_cache',
-  'movie_metadata_cache','support_issues','rate_limits','audit_events','admin_security',
-  'link_health','analytics_daily','app_errors','catalog_backups',
+  'releases','download_settings','download_domain_history',
+  'support_issues','audit_events','admin_security',
+  'support_issues','audit_events','admin_security',
   'newsletter_subscribers','newsletter_releases','newsletter_deliveries',
   'shows','show_seasons','show_episodes','episode_encodes'
 ]);
