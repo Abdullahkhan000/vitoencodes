@@ -1,0 +1,36 @@
+name: Prisma standby replication
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-standby-replication
+  cancel-in-progress: false
+
+jobs:
+  replicate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate configuration
+        env:
+          SYNC_URL: ${{ secrets.PRISMA_SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.PRISMA_SYNC_SECRET }}
+        run: |
+          test -n "$SYNC_URL" || { echo "Missing PRISMA_SYNC_URL secret"; exit 1; }
+          test -n "$SYNC_SECRET" || { echo "Missing PRISMA_SYNC_SECRET secret"; exit 1; }
+      - name: Run replication worker
+        env:
+          SYNC_URL: ${{ secrets.PRISMA_SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.PRISMA_SYNC_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 150 \
+            --retry 2 --retry-delay 5 \
+            -H "Authorization: Bearer $SYNC_SECRET" \
+            "$SYNC_URL"

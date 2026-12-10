@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import type {FormEvent} from 'react';
-import type {Show} from '../../../lib/series-store';
+import type {Show} from '../../lib/series-store';
 import {ArrowLeft,Plus,RefreshCw,Trash2,Save,ChevronDown} from 'lucide-react';
 type Props={};
 const val=(data:FormData,key:string)=>String(data.get(key)||'');
