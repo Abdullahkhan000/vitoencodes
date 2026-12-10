@@ -35,7 +35,12 @@ try{
   sourceClient=await source.connect();
   targetClient=await target.connect();
 
-  // The target must be empty in every application table. Never overwrite data.
+  // Lock the standby tables and verify emptiness inside one transaction.
+  // This prevents a concurrent writer from slipping data in after the check.
+  await targetClient.query('BEGIN');
+  targetTransaction=true;
+  await targetClient.query("SET LOCAL vito.sync_capture='off'");
+  await targetClient.query('LOCK TABLE '+TABLES.map(table=>'public.'+ID(table)).join(',')+' IN ACCESS EXCLUSIVE MODE');
   for(const table of TABLES){
     const result=await targetClient.query('SELECT count(*)::bigint AS count FROM public.'+ID(table));
     if(Number(result.rows[0].count)!==0){
@@ -52,10 +57,6 @@ try{
   const watermark=String(watermarkResult.rows[0].watermark);
   await sourceClient.query('SELECT pg_advisory_unlock(861428)');
   sessionLock=false;
-
-  await targetClient.query('BEGIN');
-  targetTransaction=true;
-  await targetClient.query("SET LOCAL vito.sync_capture='off'");
 
   const counts={};
   for(const table of TABLES){
