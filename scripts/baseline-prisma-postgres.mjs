@@ -64,12 +64,11 @@ try{
       const columns=Object.keys(item.row_data);
       const columnSql=columns.map(ID).join(',');
       const valuesSql=columns.map((_,index)=>'$'+(index+1)).join(',');
-      const values=columns.map(column=>item.row_data[column]);
-      // Use a typed record to preserve PostgreSQL types (json, bigint, timestamps, etc).
+      // Use PostgreSQL's typed record conversion for bigint, timestamps, JSON and nullable fields.
       await targetClient.query(
         'INSERT INTO public.'+ID(table)+' ('+columnSql+') SELECT '+columnSql+
-        ' FROM jsonb_populate_record(NULL::public.'+ID(table)+',$'+(values.length+1)+'::jsonb)',
-        [...values,JSON.stringify(item.row_data)]
+        ' FROM jsonb_populate_record(NULL::public.'+ID(table)+',$1::jsonb)',
+        [JSON.stringify(item.row_data)]
       );
     }
     counts[table]=result.rowCount;
