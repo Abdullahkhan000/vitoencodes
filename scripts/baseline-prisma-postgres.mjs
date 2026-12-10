@@ -5,9 +5,8 @@ env.loadEnvConfig(process.cwd());
 
 const TABLES = [
   'shows','show_seasons','show_episodes','episode_encodes',
-  'releases','download_settings','download_domain_history','import_file_cache',
-  'movie_metadata_cache','support_issues','rate_limits','audit_events','admin_security',
-  'link_health','analytics_daily','app_errors','catalog_backups',
+  'releases','download_settings','download_domain_history','support_issues',
+  'audit_events','admin_security',
   'newsletter_subscribers','newsletter_releases','newsletter_deliveries'
 ];
 const ID = name => {
