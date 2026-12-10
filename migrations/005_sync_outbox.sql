@@ -114,12 +114,10 @@ BEGIN
     'show_episodes',
     'episode_encodes'
   ] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS vito_sync_capture ON %I', table_to_watch);
     EXECUTE format(
-      'DROP TRIGGER IF EXISTS vito_sync_capture ON %I;
-       CREATE TRIGGER vito_sync_capture
-       AFTER INSERT OR UPDATE OR DELETE ON %I
-       FOR EACH ROW EXECUTE FUNCTION vito_capture_sync_event()',
-      table_to_watch, table_to_watch
+      'CREATE TRIGGER vito_sync_capture AFTER INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION vito_capture_sync_event()',
+      table_to_watch
     );
   END LOOP;
 END;
