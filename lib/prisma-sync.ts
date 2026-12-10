@@ -3,7 +3,6 @@ import {Pool, type PoolClient} from 'pg';
 const TABLES = new Set([
   'releases','download_settings','download_domain_history',
   'support_issues','audit_events','admin_security',
-  'support_issues','audit_events','admin_security',
   'newsletter_subscribers','newsletter_releases','newsletter_deliveries',
   'shows','show_seasons','show_episodes','episode_encodes'
 ]);
@@ -25,10 +24,6 @@ type EventRow = {
 const ident = (value:string) => {
   if(!/^[a-z_][a-z0-9_]*$/.test(value)) throw new Error('Unsafe database identifier.');
   return '"'+value+'"';
-};
-const rank = (table:string, order:string[]) => {
-  const index=order.indexOf(table);
-  return index<0?100:index;
 };
 
 function connectionUrls(){
