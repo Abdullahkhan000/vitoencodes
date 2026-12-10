@@ -31,6 +31,19 @@ CREATE TABLE IF NOT EXISTS sync_replication_state (
 INSERT INTO sync_replication_state(singleton) VALUES(TRUE)
 ON CONFLICT(singleton) DO NOTHING;
 
+CREATE OR REPLACE FUNCTION vito_lock_sync_writes() RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF current_setting('vito.sync_capture', TRUE) = 'off' THEN
+    RETURN NULL;
+  END IF;
+
+  -- Acquire the transaction lock before row locks are taken.
+  PERFORM pg_advisory_xact_lock(861428);
+  RETURN NULL;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION vito_capture_sync_event() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -42,9 +55,6 @@ BEGIN
   IF current_setting('vito.sync_capture', TRUE) = 'off' THEN
     IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
   END IF;
-
-  -- Serializes source writes so event_id order also reflects commit order.
-  PERFORM pg_advisory_xact_lock(861428);
 
   IF TG_OP = 'DELETE' THEN
     current_row := to_jsonb(OLD);
@@ -107,6 +117,12 @@ BEGIN
     'show_episodes',
     'episode_encodes'
   ] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS vito_sync_capture_lock ON %I', table_to_watch);
+    EXECUTE format(
+      'CREATE TRIGGER vito_sync_capture_lock BEFORE INSERT OR UPDATE OR DELETE ON %I FOR EACH STATEMENT EXECUTE FUNCTION vito_lock_sync_writes()',
+      table_to_watch
+    );
+
     EXECUTE format('DROP TRIGGER IF EXISTS vito_sync_capture ON %I', table_to_watch);
     EXECUTE format(
       'CREATE TRIGGER vito_sync_capture AFTER INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION vito_capture_sync_event()',

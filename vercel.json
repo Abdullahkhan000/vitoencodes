@@ -1,5 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "crons": [{"path": "/api/cron/daily", "schedule": "0 3 * * *"}]
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "schedules": {
+    "prisma-sync-15m": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/prisma-sync",
+      "requestMethod": "GET"
+    }
+  }
 }
