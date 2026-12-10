@@ -85,6 +85,24 @@ async function applyEvent(client:PoolClient,event:EventRow){
   );
 }
 
+async function refreshSequences(client:PoolClient,tables:string[]){
+  const refresh:Record<string,string> = {
+    releases:'sort_order',
+    import_file_cache:'sort_order',
+    support_issues:'sort_order'
+  };
+  for(const table of new Set(tables)){
+    const column=refresh[table];
+    if(!column) continue;
+    const result=await client.query(
+      'SELECT pg_get_serial_sequence($1,$2) AS sequence, '+
+      'COALESCE(MAX('+ident(column)+'),1) AS maximum, COUNT(*)>0 AS has_rows FROM public.'+ident(table)
+    ,['public.'+table,column]);
+    const row=result.rows[0];
+    if(row?.sequence) await client.query('SELECT setval($1::regclass,$2,$3)',[row.sequence,row.maximum,row.has_rows]);
+  }
+}
+
 export async function runPrismaSync(maxTransactions=25){
   const {neon,prisma}=connectionUrls();
   const source=new Pool({connectionString:neon,max:1,connectionTimeoutMillis:10000,idleTimeoutMillis:10000});
@@ -131,13 +149,9 @@ export async function runPrismaSync(maxTransactions=25){
       try{
         await targetClient.query('BEGIN');
         await targetClient.query("SET LOCAL vito.sync_capture='off'");
-        const ordered=[...group].sort((a,b)=>{
-          if(a.operation==='DELETE'&&b.operation!=='DELETE') return -1;
-          if(b.operation==='DELETE'&&a.operation!=='DELETE') return 1;
-          const order=a.operation==='DELETE'?CHILD_FIRST:PARENT_FIRST;
-          return rank(a.table_name,order)-rank(b.table_name,order);
-        });
-        for(const event of ordered) await applyEvent(targetClient,event);
+        // Keep source transaction order exactly; the source already enforces FK validity.
+        for(const event of group) await applyEvent(targetClient,event);
+        await refreshSequences(targetClient,group.map(event=>event.table_name));
         await targetClient.query('COMMIT');
 
         const ids=group.map(event=>event.event_id);
