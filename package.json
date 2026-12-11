@@ -11,6 +11,7 @@
     "start:local": "node --env-file=.env.local --experimental-strip-types scripts/start-local.mjs",
     "check:tmdb": "node --env-file=.env.local --experimental-strip-types scripts/start-local.mjs --check",
     "db:migrate": "node --experimental-strip-types scripts/migrate-postgres.mjs",
+    "db:migrate:prisma": "node --experimental-strip-types scripts/migrate-prisma-postgres.mjs",
     "db:import": "node --experimental-strip-types scripts/import-sqlite.mjs",
     "test:neon": "node --experimental-strip-types scripts/test-neon.mjs"
   },

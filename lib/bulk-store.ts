@@ -1,5 +1,4 @@
-import {readHubDriveSettings} from './download-settings.ts';
-import {normalizeHubDriveLink} from './hubdrive.ts';
+import {normalizeProviderLinks} from './provider-domains.ts';
 ﻿import {createHash} from 'node:crypto';
 import {database} from './store.ts';
 import type {BulkEntry} from './bulk-links.ts';
@@ -7,7 +6,7 @@ export async function importBulkLinks(entries:BulkEntry[]){
  const db=(await database());let created=0,updated=0,unchanged=0;const ids:string[]=[];
  try{
   (await db.exec('BEGIN IMMEDIATE'));
-  const settings=(await readHubDriveSettings(db));entries=entries.map(entry=>({...entry,url:normalizeHubDriveLink(entry.url,settings)}));
+  const normalized=await normalizeProviderLinks(db,entries.map(entry=>({label:entry.provider||'HubDrive',url:entry.url})));entries=entries.map((entry,index)=>({...entry,url:normalized[index].url}));
   for(const entry of entries){
    const existing=(await db.prepare('SELECT id,filename,links FROM releases WHERE lower(filename)=lower(?)').all(entry.filename)) as {id:string;filename:string;links:string}[];
    if(existing.length>1)throw new Error('Multiple records have this exact filename. Review it manually: '+entry.title);

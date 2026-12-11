@@ -3,6 +3,7 @@ import {siteUrl} from '../lib/site-url';
 import MobileNavigation from './components/mobile-navigation';
 import './globals.css';
 import './cinema.css';
+import './series.css';
 
 const baseUrl=siteUrl();
 
