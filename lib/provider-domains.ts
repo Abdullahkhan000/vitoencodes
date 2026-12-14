@@ -56,5 +56,5 @@ export async function changeProviderDomain(provider:Provider,input:string,apply=
 }
 export async function normalizeProviderLinks(db:Database,links:{label:string;url:string}[]){
  const settings=await readSettings(db);
- return links.map(link=>{let url=link.url;for(const provider of names){const item=settings[provider];if(item.domain&&providerMatch(provider,link.label,url,item))url=rewrite(url,item.domain);}return {...link,url};});
+ return links.map(link=>{let url=link.url;for(const provider of names){const item=settings[provider];let host='';try{host=new URL(url).hostname.toLowerCase();}catch{}if(item.domain&&item.knownDomains.includes(host)&&providerMatch(provider,link.label,url,item))url=rewrite(url,item.domain);}return {...link,url};});
 }
