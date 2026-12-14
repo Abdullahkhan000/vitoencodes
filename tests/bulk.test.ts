@@ -17,7 +17,7 @@ test('untagged encodes import with Unknown encoder while branded files keep thei
 }));
 
 test('bulk accepts future HubDrive, HubCloud and GDFlix TLDs and preserves new hosts on import',()=>isolated(async ()=>{
- const inputs=[['HubDrive.2026.1080p.VITO.mkv','https://hubdrive.blog/file/HD123','HubDrive'],['HubCloud.2025.1080p.VITO.mkv','https://hubcloud.xyz/file/HC123','HubCloud'],['GDFlix.2024.1080p.VITO.mkv','https://new7.gdflix.blog/file/GD123','GDFlix']] as const;
+ const inputs=[['HubDrive.2026.1080p.VITO.mkv','https://hubdrive.blog/file/HD123','HubDrive'],['HubCloud.2025.1080p.VITO.mkv','https://hubcloud.xyz/drive/HC123','HubCloud'],['GDFlix.2024.1080p.VITO.mkv','https://new7.gdflix.blog/file/GD123','GDFlix']] as const;
  for(const [filename,url,provider] of inputs){const entry=parseBulkLinks(filename+' - 4.5 GB\n'+url)[0];assert.equal(entry.provider,provider);assert.equal(entry.url,url);await importBulkLinks([entry]);}
  const rows=await listReleases();assert.equal(rows.length,3);
  for(const [,url] of inputs)assert.ok(rows.some(row=>row.links.some(link=>link.url===url)));
