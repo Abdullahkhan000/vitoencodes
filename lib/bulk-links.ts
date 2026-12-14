@@ -5,7 +5,8 @@ import {parseFilename} from './parser.ts';
 export type BulkEntry={filename:string;title:string;year:number;category:string;resolution:string;size:string;url:string;encoder:Encoder;provider?:'HubDrive'|'GDFlix'|'HubCloud'};
 
 function providerHost(hostname:string,provider:string){
- return new RegExp('^(?:[a-z0-9-]+\\\\.)?'+provider+'\\\\.').test(hostname.toLowerCase());
+ const labels=hostname.toLowerCase().split('.');
+ return labels.length>=2&&labels.length<=4&&(labels[0]===provider||labels[1]===provider);
 }
 
 export function parseBulkLinks(text:string,settings:HubDriveSettings=defaultHubDrive):BulkEntry[]{
