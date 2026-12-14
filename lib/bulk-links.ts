@@ -25,7 +25,7 @@ export function parseBulkLinks(text:string,settings:HubDriveSettings=defaultHubD
   const pathOK=/^\/file\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname);
   const hubdrive=(knownHubDrive||providerHost(host,'hubdrive'))&&pathOK;
   const gdflix=providerHost(host,'gdflix')&&pathOK;
-  const hubcloud=providerHost(host,'hubcloud')&&pathOK;
+  const hubcloud=providerHost(host,'hubcloud')&&url.pathname!=='/'&&url.pathname.length<=2048;
   const provider=hubdrive?'HubDrive':gdflix?'GDFlix':hubcloud?'HubCloud':null;
   if(url.protocol!=='https:'||url.port||url.username||url.password||url.search||url.hash||!provider)throw new Error(`Release ${i/2+1}: use a valid HTTPS HubDrive, HubCloud or GDFlix /file/ link. Provider domains and TLDs may change.`);
   if(knownHubDrive)url.hostname=settings.domain;
