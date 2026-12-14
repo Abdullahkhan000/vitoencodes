@@ -13,6 +13,11 @@ const html='<title>GDFlix | Dune.2021.1080p.VITO.mkv</title><meta property="og:t
 test('GDFlix links-only accepts five individual URLs and rejects packs, duplicates and foreign hosts',()=>{
  assert.equal(parseGdflixLinks(url+'\nhttps://new7.gdflix.io/file/FileB').length,2);for(const value of ['',url+'\n'+url,'https://new7.gdflix.io/pack/Pack','https://evil.example/file/A','http://new7.gdflix.io/file/A',url+'?token=1',Array.from({length:6},(_,i)=>url+i).join('\n')])assert.throws(()=>parseGdflixLinks(value));
 });
+test('GDFlix accepts future provider TLDs but rejects lookalike foreign hosts',()=>{
+ assert.equal(parseGdflixLinks('https://new7.gdflix.blog/file/FutureA').length,1);
+ assert.equal(parseGdflixLinks('https://gdflix.xyz/file/FutureB').length,1);
+ assert.throws(()=>parseGdflixLinks('https://evilgdflix.example/file/Bad'));
+});
 test('public file metadata yields actual filename and size; scripts and branded page-title prefixes do not create false matches',()=>{
  const entry=parseGdflixFile('<script><h3>Fake.2024.mkv</h3></script>'+html,url);assert.equal(entry.filename,'Dune.2021.1080p.VITO.mkv');assert.equal(entry.size,'5.2 GB');assert.equal(entry.year,2021);assert.equal(entry.provider,'GDFlix');assert.throws(()=>parseGdflixFile('<h3>First.2024.mkv</h3><h3>Other.2024.mkv</h3>File Size: 1 GB',url),/multiple filenames/);assert.throws(()=>parseGdflixFile('<h3>Dune.2021.mkv</h3>',url),/size/);
 });
