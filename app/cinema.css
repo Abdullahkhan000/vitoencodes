@@ -117,65 +117,35 @@
 
 .detail-release-strip>div>span{min-width:0}.cinema-detail .detail-selected-size>span{font-size:12px}@media(max-width:650px){.detail-download-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.detail-download-steps>span{flex-direction:column;align-items:flex-start;font-size:12px;gap:7px}.detail-download-steps>svg{display:none}.detail-download-steps b{width:24px;height:24px}.detail-release-strip small{font-size:10px;letter-spacing:.6px;overflow-wrap:anywhere}.cinema-detail .cinema-main-release{font-size:10px}.cinema-detail .film-version-state{font-size:12px!important}}
 
-/* Live monthly donation strip & crypto modal */
-.donation-strip{background:linear-gradient(90deg,#121011,#191314 50%,#121011);border-bottom:1px solid #ff4b5528;position:relative;z-index:21}
-.donation-strip-inner{padding:8px 4.1%;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:42px;font-size:13px}
-.donation-strip-copy{display:flex;align-items:center;gap:9px;min-width:0}
-.donation-strip-dot{width:6px;height:6px;border-radius:50%;background:#ff4b55;box-shadow:0 0 10px #ff4b55;flex-shrink:0}
-.donation-strip-label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#f4f2ec;font-weight:600;white-space:nowrap}
-.donation-strip-note{color:#9e9798;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.donation-strip-meter{display:flex;align-items:center;gap:12px;margin-left:auto}
-.donation-strip-bar{width:150px;height:6px;border-radius:999px;background:#ffffff14;overflow:hidden;border:1px solid #ffffff10}
-.donation-strip-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff4b55,#ff7d85);transition:width .35s ease}
-.donation-strip-numbers{display:flex;align-items:center;gap:6px;font-size:12px;color:#b8b2b3;white-space:nowrap;font-variant-numeric:tabular-nums}
-.donation-strip-numbers strong{color:#f4f2ec;font-weight:600}
-.donation-strip-numbers b{font-size:11px;font-weight:600;color:#ff848c;background:#ff4b5518;border:1px solid #ff4b5538;padding:2px 6px;border-radius:4px}
-.donation-strip-cta{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:5px;background:#ff4b55;color:#1b1718;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;transition:background .2s}
-.donation-strip-cta:hover{background:#ff6a73}
-
-.donation-dialog{position:relative;width:620px;max-width:100%;max-height:90dvh;overflow:auto;background:linear-gradient(155deg,#1d191a,#111012);border:1px solid #ff4b5538;border-radius:14px;padding:30px;box-shadow:0 35px 140px #000b;color:#f4f2ec;animation:dialog-in .3s}
-.donation-dialog .close{top:20px;right:20px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff22}
-.donation-dialog .close:hover{background:#ff4b55;color:#161314;border-color:#ff4b55}
-.donation-dialog-head h2{font-size:28px;font-weight:600;letter-spacing:-1px;margin:12px 0 8px;line-height:1.15}
-.donation-dialog-head p{margin:0;font-size:14px;color:#a59e9f}
-.donation-progress-card{margin:22px 0 18px;padding:16px 18px;border-radius:10px;background:#ffffff06;border:1px solid #ffffff12}
-.donation-progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#b8b2b3}
-.donation-progress-top strong{color:#f4f2ec;font-weight:600}
-.donation-progress-top em{font-style:normal;color:#ff7881}
-.donation-progress-track{height:8px;border-radius:999px;background:#ffffff12;overflow:hidden;margin:10px 0 8px}
-.donation-progress-track>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff4b55,#ff858d);transition:width .35s ease}
-.donation-progress-card small{display:block;font-size:12px;color:#989091}
-.donation-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.donation-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 13px;border-radius:8px;background:#ffffff05;border:1px solid #ffffff14;color:#bfb9ba;text-align:left;transition:border-color .2s,background .2s}
-.donation-tabs button span{font-size:14px;font-weight:600;color:#f4f2ec}
-.donation-tabs button small{font-size:11px;color:#938c8d}
-.donation-tabs button.active{background:#ff4b5516;border-color:#ff4b5588}
-.donation-tabs button.active small{color:#ff9ba2}
-.donation-wallet-panel{display:grid;grid-template-columns:168px minmax(0,1fr);gap:20px;align-items:center;padding:18px;border-radius:10px;background:#0e0d0f;border:1px solid #ffffff12}
-.donation-qr-box{width:168px;height:168px;border-radius:10px;background:#fff;padding:8px;display:grid;place-items:center;color:#111;font-weight:600}
-.donation-qr-box img{width:100%;height:100%;display:block;border-radius:4px}
-.donation-wallet-info{min-width:0;display:flex;flex-direction:column;gap:12px}
-.donation-network-label{font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#ff848c;font-weight:600}
-.donation-address{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;color:#f4f2ec;background:#181619;border:1px solid #ffffff16;border-radius:7px;padding:10px 12px;word-break:break-all;user-select:all}
-.donation-wallet-actions .cinema-primary{min-height:40px;padding:9px 15px}
-.donation-warning{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:12px;line-height:1.5;color:#a59d9e}
+/* Support & monthly donation section */
+.donation-section{margin-top:64px;padding-top:46px;border-top:1px solid #ffffff12}
+.donation-section-sub{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#a6a0a0;white-space:nowrap}
+.donation-section-sub svg{color:#ff4b55}
+.film-page .donation-section{margin-top:0;padding-top:0;border-top:0}
+.donation-goal-panel{background:linear-gradient(135deg,#191516,#121012);border:1px solid #ff4b5535;border-radius:10px;padding:24px 26px;margin-bottom:22px}
+.donation-goal-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.donation-goal-month{display:inline-block;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#ff848c;font-weight:600}
+.donation-goal-top p{margin:6px 0 0;font-size:14px;color:#a69f9f}
+.donation-goal-numbers{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.donation-goal-numbers strong{font-size:28px;font-weight:600;letter-spacing:-.8px;color:#f4f2ec}
+.donation-goal-numbers strong span{font-size:16px;font-weight:400;color:#938c8d}
+.donation-goal-numbers b{font-size:12px;font-weight:600;color:#ff858e;background:#ff4b5518;border:1px solid #ff4b5540;padding:4px 9px;border-radius:5px}
+.donation-goal-track{height:10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff10;overflow:hidden;margin:16px 0 10px}
+.donation-goal-track>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff4b55,#ff8890);transition:width .4s ease}
+.donation-goal-foot{font-size:13px;color:#938c8d}
+.donation-wallet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.donation-wallet-card{background:#151315;border:1px solid #ffffff14;border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0;transition:border-color .2s}
+.donation-wallet-card:hover{border-color:#ff4b5555}
+.donation-wallet-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.donation-wallet-card-head h3{margin:0;font-size:20px;font-weight:600;color:#f4f2ec}
+.donation-wallet-card-head span{display:block;font-size:12px;color:#938c8d;margin-top:3px}
+.donation-network-badge{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:#ff8a92;background:#ff4b5514;border:1px solid #ff4b5538;padding:4px 8px;border-radius:4px;white-space:nowrap}
+.donation-wallet-qr{width:156px;height:156px;border-radius:8px;background:#fff;padding:7px;display:grid;place-items:center;color:#111;font-weight:600;margin:2px auto}
+.donation-wallet-qr img{width:100%;height:100%;display:block;border-radius:3px}
+.donation-address{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:#e7e4e4;background:#0d0c0e;border:1px solid #ffffff14;border-radius:6px;padding:10px 12px;word-break:break-all;user-select:all}
+.donation-copy-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;padding:10px 14px;border-radius:6px;background:#ff4b55;color:#1b1617;font-size:13px;font-weight:600;transition:background .2s}
+.donation-copy-btn:hover{background:#ff6a73}
+.donation-warning{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:12px;line-height:1.55;color:#938c8d}
 .donation-warning svg{flex-shrink:0;margin-top:2px;color:#ff848c}
-.donation-dialog-foot{margin-top:16px;display:flex;align-items:center;gap:8px;font-size:12px;color:#8e8687}
-.donation-dialog-foot svg{color:#ff4b55;flex-shrink:0}
-
-@media(max-width:900px){
-  .donation-strip-note{display:none}
-  .donation-strip-bar{width:100px}
-}
-@media(max-width:600px){
-  .donation-strip-inner{padding:8px 5%;gap:10px}
-  .donation-strip-label{font-size:10px;letter-spacing:1px}
-  .donation-strip-bar{width:54px}
-  .donation-strip-numbers{font-size:11px}
-  .donation-strip-numbers b{display:none}
-  .donation-strip-cta{padding:5px 10px;font-size:11px}
-  .donation-dialog{padding:22px 18px}
-  .donation-wallet-panel{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .donation-wallet-info{width:100%;align-items:center}
-  .donation-warning{text-align:left}
-}
+@media(max-width:1000px){.donation-wallet-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.donation-section{margin-top:44px;padding-top:32px}.donation-goal-panel{padding:18px}.donation-goal-numbers strong{font-size:23px}.donation-wallet-grid{grid-template-columns:1fr}.donation-wallet-card{padding:18px}}

@@ -4,6 +4,7 @@ import ResilientImage from './components/resilient-image';
 import ActiveFilters,{type ActiveFilter} from './components/active-filters';
 import SiteFooter from './components/site-footer';
 import SiteHeader from './components/site-header';
+import DonationSection from './components/donation-section';
 
 import {newestFirst,groupDates,timestamp} from '../lib/release-dates';
 import Pagination from './components/pagination';
@@ -189,6 +190,7 @@ export default function Home({initialReleases=[],initialFilters={}}:{initialRele
           {!movies.length&&<div className="archive-empty"><Search size={30}/><h3>{onlySaved?'Your saved shelf is empty.':'No films in this frame.'}</h3><p>{onlySaved?'Save a film to keep your next watch close.':'Try another title or clear a filter to discover more.'}</p><button onClick={reset}>Explore all films <ArrowUpRight size={15}/></button></div>}
           <Pagination {...pageData} pageSize={pageSize} onPage={changePage} onSize={setPageSize} label="movies" pageSizes={[12,24,48]}/>
         </section>
+        <DonationSection/>
         <section className="cinema-closing"><div><span className="cinema-eyebrow">THE VITOENCODES PERSPECTIVE</span><h2>More of the frame.<br/><span>More of the film.</span></h2></div><div><p>IMAX. Open Matte. 35mm. Different editions deserve a place of their own. Find yours, compare the encodes and choose your mirror.</p><Link href="/about">Inside the archive <ArrowUpRight size={16}/></Link></div><span className="cinema-closing-mark" aria-hidden="true">V.</span></section>
       </div>
     </main>
