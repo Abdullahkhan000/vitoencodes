@@ -28,6 +28,17 @@
 .show-season-heading h2{font-size:27px;font-weight:500;margin:7px 0}
 .show-season-heading>span{font-size:12px;color:#a59d9e}
 .show-season>p{color:#a59d9e;font-size:14px}
+.show-season-packs{display:grid;gap:12px;margin-top:18px}
+.show-pack-card{padding:15px 17px;border:1px solid #ff4b5535;background:#161416;border-radius:5px;display:grid;gap:10px}
+.show-pack-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:13px}
+.show-pack-top strong{font-size:16px;font-weight:600;color:#f4f2ec;margin-right:auto}
+.show-pack-top>span:last-child{color:#a8a0a1;font-size:12px}
+.show-pack-badge{padding:3px 8px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;background:#ff4b5522;color:#ff6871;border:1px solid #ff4b5550}
+.show-pack-badge.is-zip{background:#ff4b55;color:#111;border-color:#ff4b55}
+.show-pack-filename{margin:0;font-size:12px;color:#9d9596;word-break:break-all}
+.show-pack-links{display:flex;flex-wrap:wrap;gap:8px}
+.show-pack-links a{padding:7px 12px;border:1px solid #ff4b5544;border-radius:3px;color:#ff6871;font-size:12px}
+.show-pack-links a:hover{background:#ff4b55;color:#111}
 .show-episodes{display:grid;gap:14px;margin-top:18px}
 .show-episode{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:15px;border:1px solid #ffffff13;background:#131416;border-radius:5px}
 .show-episode-still{aspect-ratio:16/9;background:#202124;display:grid;place-items:center;color:#ff4b55;font-size:27px;overflow:hidden}
